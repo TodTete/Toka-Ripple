@@ -8,6 +8,8 @@ front/build/
 # Variables de entorno (Seguridad)
 .env
 .env.local
+**/.env
+**/.env.local
 
 # Otros
 .DS_Store
