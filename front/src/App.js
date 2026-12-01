@@ -297,10 +297,30 @@ function createFeedItem(index) {
   };
 }
 
+function getSecureRandomInt(maxExclusive) {
+  if (!Number.isInteger(maxExclusive) || maxExclusive <= 0) {
+    return 0;
+  }
+  const cryptoObj = window.crypto || window.msCrypto;
+  if (!cryptoObj?.getRandomValues) {
+    return 0;
+  }
+  const range = 0x100000000;
+  const limit = range - (range % maxExclusive);
+  const randomBuffer = new Uint32Array(1);
+  let value = 0;
+  do {
+    cryptoObj.getRandomValues(randomBuffer);
+    value = randomBuffer[0];
+  } while (value >= limit);
+  return value % maxExclusive;
+}
+
 function getRandomChallengeId() {
   const nonTrivia = DAILY_CHALLENGES.filter((item) => item.id !== 'ch-2');
   const pool = nonTrivia.length > 0 ? nonTrivia : DAILY_CHALLENGES;
-  return pool[Math.floor(Math.random() * pool.length)]?.id || DAILY_CHALLENGES[0].id;
+  const randomIndex = getSecureRandomInt(pool.length);
+  return pool[randomIndex]?.id || DAILY_CHALLENGES[0].id;
 }
 
 function getNextChallengeId(currentId) {
