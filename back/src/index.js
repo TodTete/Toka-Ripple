@@ -10,8 +10,24 @@ const app = express();
 const port = process.env.PORT || 4000;
 const frontendBuildPath = path.join(__dirname, '../../front/build');
 const frontendIndexPath = path.join(frontendBuildPath, 'index.html');
+const allowedOrigins = (process.env.CORS_ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
-app.use(cors({ origin: true }));
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin) {
+      return callback(null, true);
+    }
+
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error('CORS origin not allowed'));
+  },
+}));
 app.use(express.json());
 
 function validateAuthCode(body) {
